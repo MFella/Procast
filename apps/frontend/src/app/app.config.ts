@@ -18,6 +18,9 @@ import { sidebarConfigReducer } from './architecture/reducers/sidebar-config.red
 import { provideHttpClient } from '@angular/common/http';
 import { GrpcCoreModule } from '@ngx-grpc/core';
 import { GrpcWebClientModule } from '@ngx-grpc/grpc-web-client';
+import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 export const appConfig: ApplicationConfig = {
   providers: [

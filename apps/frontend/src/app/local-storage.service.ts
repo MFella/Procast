@@ -27,6 +27,13 @@ export class LocalStorageService {
     return localStorage.getItem(key) as LocalStorageMappings[T] | null;
   }
 
+  setItem<T extends keyof LocalStorageMappings>(
+    key: T,
+    value: LocalStorageMappings[T]
+  ): void {
+    localStorage.setItem(key, String(value));
+  }
+
   setItems<T extends keyof LocalStorageMappings>(
     itemsMap: Map<T, LocalStorageMappings[T]>
   ): void {

@@ -9,8 +9,6 @@ import {
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
-import { BaseChartDirective } from 'ng2-charts';
 import { WorksheetComponent } from '../worksheet/worksheet.component';
 import { MatDialog } from '@angular/material/dialog';
 import { LoadDataComponent } from '../load-data/load-data.component';
@@ -32,7 +30,10 @@ import {
   NgIf,
   NgTemplateOutlet,
 } from '@angular/common';
-import { WorksheetRowData } from '../_typings/worksheet/worksheet.typings';
+import {
+  WorksheetOverview,
+  WorksheetRowData,
+} from '../_typings/worksheet/worksheet.typings';
 import { Store } from '@ngrx/store';
 import { seriesDataActions } from '../architecture/actions/series-data.actions';
 import {
@@ -50,6 +51,7 @@ import { AlertService } from '../_services/alert.service';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+
 import {
   MatProgressBarModule,
   ProgressBarMode,
@@ -70,15 +72,23 @@ import {
 import { GenericModalComponent } from '../generic-modal/generic-modal.component';
 import { ActionButtonConfig } from '../_typings/action-buttons/action-buttons.typings';
 import { ActionButtonComponent } from '../action-button/action-button.component';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { PredictionService } from '../_services/prediction.service';
 import { ActivatedRoute } from '@angular/router';
 import { AvailableCachedTrainingOptionsDTO } from '../_dtos/prediction/available-cached-training-options.dto';
+import {
+  getUtilIconsResolver,
+  UtilIconsResolver,
+} from '../common/action-buttons/buttons-config';
+import { DomSanitizer } from '@angular/platform-browser';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { RestService } from '../_services/rest.service';
+import { AuthService } from '../_services/auth.service';
+import { ChartComponent } from '../chart/chart.component';
+import { LocalStorageService } from '../local-storage.service';
 
 @Component({
   selector: 'app-workspace',
   imports: [
-    BaseChartDirective,
     WorksheetComponent,
     MatSelectModule,
     MatInputModule,
@@ -96,20 +106,24 @@ import { AvailableCachedTrainingOptionsDTO } from '../_dtos/prediction/available
     MatProgressBarModule,
     NgIf,
     AsyncPipe,
+    ChartComponent,
   ],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceComponent implements OnInit {
-  private chartComponent = viewChild.required(BaseChartDirective);
   private worksheetNameInput = viewChild.required('worksheetNameInput');
 
   private static readonly MINIMAL_SEQUENCE_LENGTH = 6;
   private static readonly UNDO_REDO_LENGTH_THRESHOLD = 20;
   private static readonly CHART_AXES_HIDE_THRESHOLD_PX = 500;
   private static readonly PREDICTION_COMPLETED_VALUE = 100;
+  private static readonly PLACEHOLDER_WORKSHEET_NAME = 'Untilted';
 
+  private readonly utilIconsResolver: UtilIconsResolver = getUtilIconsResolver(
+    inject(DomSanitizer)
+  );
   private readonly matDialog = inject(MatDialog);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly store = inject(Store);
@@ -118,17 +132,22 @@ export class WorkspaceComponent implements OnInit {
   private readonly alertService = inject(AlertService);
   private readonly predictionService = inject(PredictionService);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly restService = inject(RestService);
+  private readonly authService = inject(AuthService);
+  private readonly localStorageService = inject(LocalStorageService);
 
   private readonly requestCancelled$: Subject<void> = new Subject<void>();
 
+  userWorksheets: Array<WorksheetOverview> = [];
   private trainingConfig?: TrainingConfig;
   private fileSaveConfig?: FileSave;
+  updateChartSubject: Subject<{ shouldAxesBeVisible: boolean } | void> =
+    new Subject<{ shouldAxesBeVisible: boolean } | void>();
   cachedTrainConfigOpts?: AvailableCachedTrainingOptionsDTO;
 
   isMobile$: Observable<boolean> = inject(BreakpointObserver)
     .observe([Breakpoints.XSmall])
     .pipe(map((breakpointState) => !breakpointState.matches));
-  chartConfig?: ChartConfig;
 
   worksheetData: Map<string, WorksheetRowData> = new Map<
     string,
@@ -138,7 +157,6 @@ export class WorkspaceComponent implements OnInit {
   lastPredictionFailed = false;
 
   isEditingWorksheetName = false;
-  worksheetName = 'Untilted';
   computationProgressValue = 0;
   computationProgressBarMode: ProgressBarMode = 'determinate';
   scheduledPredictionJobId = '';
@@ -154,73 +172,16 @@ export class WorkspaceComponent implements OnInit {
     this.onResizeObserverCb.bind(this)
   );
 
-  private isPredicted = (ctx: any, value: any) => {
-    return ctx.p0?.raw?.isPredicted || ctx.p1?.raw?.isPredicted
-      ? value
-      : undefined;
-  };
-
-  chartData: ChartConfiguration<'line'>['data'] = {
-    labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
-    datasets: [
-      {
-        data: [65, 59, NaN, 81, 56, NaN, 72],
-        label: this.worksheetName,
-        fill: true,
-        tension: 0.2,
-        borderColor: 'blue',
-        segment: {
-          borderColor: (ctx: any) =>
-            this.isPredicted(ctx, [10, 10]) ? 'gray' : 'blue',
-          borderDash: (ctx: any) => this.isPredicted(ctx, [10, 10]),
-          backgroundColor: (ctx: any) =>
-            this.isPredicted(ctx, [10, 10])
-              ? 'rgba(266, 232, 240, .4)'
-              : 'rgba(224, 242, 254, .6)',
-        },
-        spanGaps: true,
-      },
-    ],
-  };
-
-  chartOptions: ChartOptions<ChartType> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      y: {
-        ticks: {
-          display: true,
-        },
-      },
-      x: {
-        ticks: {
-          display: true,
-        },
-      },
-    },
-    animations: {
-      tension: {
-        duration: 1000,
-        easing: 'linear',
-        from: 0.1,
-        to: 0,
-        loop: true,
-      },
-    },
-  };
-
-  chartLegend = true;
-
   private stopPredictionActionButtonConfig: ActionButtonConfig = {
     label: 'Stop',
-    iconName: 'cancel',
+    sanitizedIconPath: this.utilIconsResolver('cancel'),
     clickCallback: () => this.requestCancelled$.next(),
     resolveLinkDisabled: () => false,
   };
 
   private generatePredictionActionButtonConfig: ActionButtonConfig = {
     label: 'Generate',
-    iconName: 'play',
+    sanitizedIconPath: this.utilIconsResolver('play'),
     clickCallback: this.schedulePrediction.bind(this),
     resolveLinkDisabled: () =>
       !this.canStartPrediction || this.isPredictionInProgress,
@@ -230,32 +191,32 @@ export class WorkspaceComponent implements OnInit {
     this.generatePredictionActionButtonConfig,
     {
       label: 'Load',
-      iconName: 'import',
+      sanitizedIconPath: this.utilIconsResolver('import'),
       clickCallback: this.openLoadDataModal.bind(this),
       resolveLinkDisabled: () => this.isPredictionInProgress,
     },
     {
       label: 'Random',
-      iconName: 'blitz',
+      sanitizedIconPath: this.utilIconsResolver('blitz'),
       clickCallback: this.generateRandomData.bind(this),
       resolveLinkDisabled: () => this.isPredictionInProgress,
     },
     {
       label: 'Save',
-      iconName: 'export',
+      sanitizedIconPath: this.utilIconsResolver('export'),
       clickCallback: this.savePredictionResults.bind(this),
       resolveLinkDisabled: () => this.isPredictionInProgress,
     },
     {
       label: 'Redo',
-      iconName: 'redo',
+      sanitizedIconPath: this.utilIconsResolver('redo'),
       clickCallback: this.performRedo.bind(this),
       resolveLinkDisabled: () =>
         !this.redoActions.length || this.isPredictionInProgress,
     },
     {
       label: 'Undo',
-      iconName: 'undo',
+      sanitizedIconPath: this.utilIconsResolver('undo'),
       clickCallback: this.performUndo.bind(this),
       resolveLinkDisabled: () =>
         !this.undoActions.length || this.isPredictionInProgress,
@@ -268,6 +229,7 @@ export class WorkspaceComponent implements OnInit {
 
   ngOnInit(): void {
     this.observeSidebarConfigChanged();
+    this.observeUserWorksheets();
     this.observeWorksheetData();
     this.generateRandomData();
 
@@ -342,11 +304,22 @@ export class WorkspaceComponent implements OnInit {
   }
 
   async savePredictionResults(): Promise<void> {
+    const selectedWorksheetName = this.userWorksheets.find(
+      ({ isSelected }) => isSelected
+    )?.name;
+
+    if (!selectedWorksheetName) {
+      this.alertService.showErrorSnackBar(
+        'Error occure during saving. No worksheet selected.'
+      );
+      return;
+    }
+
     if (this.fileSaveConfig) {
       await this.fileInteractionService.tryToWriteFile(
         this.worksheetData,
         this.fileSaveConfig.preferredExtension,
-        this.worksheetName
+        selectedWorksheetName
       );
     }
   }
@@ -427,17 +400,13 @@ export class WorkspaceComponent implements OnInit {
     this.changeDetectorRef.detectChanges();
   }
 
-  submitWorksheetTitle(worksheetInputValue: string): void {
+  submitWorksheetTitle(worksheetInputValue: string, worksheetId: string): void {
     if (worksheetInputValue) {
-      this.worksheetName = worksheetInputValue;
+      this.restService.updateSheet(worksheetId, worksheetInputValue);
       this.changeDetectorRef.detectChanges();
     }
 
     this.setEditingWorksheetNameState(false);
-  }
-
-  setChartConfig(chartConfig: ChartConfig): void {
-    this.chartConfig = chartConfig;
   }
 
   setFileSaveConfig(fileSaveConfig: FileSave): void {
@@ -475,20 +444,10 @@ export class WorkspaceComponent implements OnInit {
 
   addNewSheet($event: Event): void {
     $event.stopPropagation();
-  }
-
-  private updateChartComponent(): void {
-    this.chartData.labels = Array.from(this.worksheetData.values()).map(
-      (worksheetRowData) => worksheetRowData.label
-    );
-    this.chartData.datasets[0].data = Array.from(
-      this.worksheetData.values()
-    ).map((worksheetRowData, index) => ({
-      x: index,
-      y: worksheetRowData.value,
-      isPredicted: worksheetRowData.isPredicted,
-    }));
-    this.chartComponent().update();
+    this.userWorksheets.push({
+      id: WorkspaceComponent.PLACEHOLDER_WORKSHEET_NAME,
+      name: WorkspaceComponent.PLACEHOLDER_WORKSHEET_NAME,
+    });
   }
 
   private observeWorksheetData(): void {
@@ -520,7 +479,6 @@ export class WorkspaceComponent implements OnInit {
           ? ''
           : 'Cannot start prediction: provided sequence length is less that ' +
             WorkspaceComponent.MINIMAL_SEQUENCE_LENGTH;
-        this.updateChartComponent();
 
         this.changeDetectorRef.detectChanges();
       });
@@ -550,11 +508,6 @@ export class WorkspaceComponent implements OnInit {
       .select(selectSidebarConfig)
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe(({ sidebarConfig }) => {
-        if (sidebarConfig.chartConfig) {
-          this.setChartConfig(sidebarConfig.chartConfig);
-          this.chartLegend = sidebarConfig.chartConfig.showLegend;
-        }
-
         if (sidebarConfig.fileSave) {
           this.setFileSaveConfig(sidebarConfig.fileSave);
         }
@@ -575,33 +528,11 @@ export class WorkspaceComponent implements OnInit {
 
     const { width: bodyWidth } = firstEntry.contentRect;
 
-    const shouldAxesBeVisible =
-      bodyWidth > WorkspaceComponent.CHART_AXES_HIDE_THRESHOLD_PX;
-    if (
-      this.chartOptions.scales?.['x']?.['ticks']?.['display'] !==
-        shouldAxesBeVisible &&
-      this.chartOptions.scales?.['y']?.['ticks']?.['display'] !==
-        shouldAxesBeVisible
-    ) {
-      const chartOptionsClone = structuredClone(this.chartOptions);
-      this.chartOptions = {
-        ...chartOptionsClone,
-        scales: {
-          x: {
-            ticks: {
-              display: shouldAxesBeVisible,
-            },
-          },
-          y: {
-            ticks: {
-              display: shouldAxesBeVisible,
-            },
-          },
-        },
-      };
-      this.chartComponent().update();
-      this.changeDetectorRef.detectChanges();
-    }
+    this.updateChartSubject.next({
+      shouldAxesBeVisible:
+        bodyWidth > WorkspaceComponent.CHART_AXES_HIDE_THRESHOLD_PX,
+    });
+    this.changeDetectorRef.detectChanges();
   }
 
   private observeCachedTrainConfigOptions(): void {
@@ -627,7 +558,6 @@ export class WorkspaceComponent implements OnInit {
           this.isPredictionInProgress = false;
           this.actionButtonConfigList[0] =
             this.generatePredictionActionButtonConfig;
-          debugger;
           if (result.length > 0) {
             this.applyGeneratedPrediction(result);
           }
@@ -664,5 +594,23 @@ export class WorkspaceComponent implements OnInit {
     }
 
     this.changeDetectorRef.detectChanges();
+  }
+
+  private observeUserWorksheets(): void {
+    let docIdFromLS = this.localStorageService.getItem('docId');
+    if (!docIdFromLS) {
+      docIdFromLS = 'test-doc-id';
+      this.localStorageService.setItem('docId', docIdFromLS);
+    }
+
+    this.restService
+      .fetchAllUserSheets(
+        this.authService.getLoggedUserProperty('id') ?? 'test-user-id',
+        docIdFromLS
+      )
+      .subscribe((worksheets) => {
+        this.userWorksheets = worksheets;
+        this.changeDetectorRef.detectChanges();
+      });
   }
 }
