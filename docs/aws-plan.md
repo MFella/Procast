@@ -40,6 +40,12 @@ Audience: ML students who experiment with parameters. Jargon stays, each term ge
 - Limits (adjust after measuring): 1000 points, 500 epochs, 128 units, window 3-48, horizon 1-24, batch 1-64, hard timeout 2 min. UI shows "queued".
 - Export: data with the selected forecast, plus its parameters and errors.
 - Undo / Redo and Sheets stay as they are, for data only.
+- E2E tests (Playwright), then back into CI and drop the generator placeholders:
+  - start with defaults, Generate, the Forecast and its errors appear
+  - change a parameter, run again, compare two Runs and restore parameters
+  - load an own file, Forecast it
+  - disabled losses cannot be picked
+  - changing the Series clears the Run history
 - Check first: can TensorFlow.js seed every layer and the shuffling?
 
 ## Stage 3 – progress and cancellation
