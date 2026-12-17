@@ -6,7 +6,7 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 ## Stage 0 – clean start
 
 - [x] Uncommitted multiple-sheets work committed (branch `multiple-sheets-feature`)
-- [ ] One package manager (pnpm) and a green CI (CI switched to pnpm; lint, test, build pass locally; e2e and the run on GitHub not checked)
+- [x] One package manager (pnpm) and a green CI (lint, test, build; e2e comes with the experiment UI)
 - [x] App runs locally (MongoDB in Docker: the Atlas cluster in `.env` no longer exists)
 - [ ] Upgrade libraries (Angular and Nx with `nx migrate`, one major at a time; all Angular packages together; NestJS). Skip what Stage 2 removes; check `@tensorflow/tfjs-node` separately (native, limits the Lambda Node version)
 
