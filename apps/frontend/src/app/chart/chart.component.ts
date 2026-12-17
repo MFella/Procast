@@ -6,7 +6,7 @@ import {
   Input,
   viewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { BaseChartDirective } from 'ng2-charts';
 import {
   ChartConfiguration,
@@ -31,7 +31,7 @@ const isPredicted = (ctx: any, value: any) => {
 
 @Component({
   selector: 'app-chart',
-  imports: [CommonModule, BaseChartDirective],
+  imports: [BaseChartDirective],
   templateUrl: './chart.component.html',
   styleUrl: './chart.component.scss',
 })

@@ -19,7 +19,7 @@ import {
 } from '../_typings/worksheet/worksheet.typings';
 import { Store } from '@ngrx/store';
 import { seriesDataActions } from '../architecture/actions/series-data.actions';
-import { AsyncPipe, NgClass, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass } from '@angular/common';
 import {
   MatProgressBarModule,
   ProgressBarMode,
@@ -30,7 +30,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 
 @Component({
   selector: 'app-worksheet',
-  imports: [AgGridAngular, NgClass, MatProgressBarModule, AsyncPipe, NgIf],
+  imports: [AgGridAngular, NgClass, MatProgressBarModule, AsyncPipe],
   templateUrl: './worksheet.component.html',
   styleUrl: './worksheet.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,12 +1,14 @@
 <div class="w-full h-full overflow-hidden">
-  <mat-progress-bar *ngIf="isMobile$ | async" class="z-10 !translate-y-[3.1rem] top-0 left-0 rounded-xl"
+  @if (isMobile$ | async) {
+    <mat-progress-bar class="z-10 !translate-y-[3.1rem] top-0 left-0 rounded-xl"
     [mode]="progressBarMode" [value]="computationProgressValue" [ngClass]="{
       finished: computationProgressValue === 100 && !lastPredictionFailed,
       preparing: progressBarMode === 'query',
       failed: lastPredictionFailed
     }" />
+  }
   <ag-grid-angular class="h-full w-full" [ngClass]="{
       'grid-disabled': isPredictionInProgress
     }" [rowData]="convertedWorksheetData" [columnDefs]="colDefs" [gridOptions]="gridOptions"
     (gridReady)="onGridReady($event)" />
-</div>
+  </div>

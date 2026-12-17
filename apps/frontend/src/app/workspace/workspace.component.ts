@@ -3,11 +3,11 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  Inject,
   inject,
   OnInit,
   TemplateRef,
   viewChild,
+  DOCUMENT
 } from '@angular/core';
 import { WorksheetComponent } from '../worksheet/worksheet.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,13 +23,7 @@ import {
 } from '../_typings/workspace/sidebar-config.typings';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import {
-  AsyncPipe,
-  DOCUMENT,
-  NgClass,
-  NgIf,
-  NgTemplateOutlet,
-} from '@angular/common';
+import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
 import {
   WorksheetOverview,
   WorksheetRowData,
@@ -104,10 +98,9 @@ import { LocalStorageService } from '../local-storage.service';
     NgTemplateOutlet,
     ActionButtonComponent,
     MatProgressBarModule,
-    NgIf,
     AsyncPipe,
-    ChartComponent,
-  ],
+    ChartComponent
+],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -223,8 +216,10 @@ export class WorkspaceComponent implements OnInit {
     },
   ];
 
-  constructor(@Inject(DOCUMENT) readonly document: Document) {
-    this.resizeObserver.observe(document.body);
+  readonly document = inject(DOCUMENT);
+
+  constructor() {
+    this.resizeObserver.observe(this.document.body);
   }
 
   ngOnInit(): void {

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { TrainingConfig } from '../_typings/workspace/sidebar-config.typings';
 import { environment } from '../../environments/environment.development';
@@ -16,10 +16,8 @@ import {
   providedIn: 'root',
 })
 export class PredictionService {
-  constructor(
-    private readonly httpClient: HttpClient,
-    private readonly predictionServiceClient: PredictionServiceClient
-  ) {}
+  private readonly httpClient = inject(HttpClient);
+  private readonly predictionServiceClient = inject(PredictionServiceClient);
 
   schedulePrediction(
     data: Array<number>,
