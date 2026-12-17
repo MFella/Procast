@@ -1,6 +1,6 @@
 <div class="flex justify-center items-center w-full h-full">
   <a class="hover:cursor-pointer group w-full h-full flex items-center lg:justify-between justify-center gap-4 rounded-lg border-0 sm:border border-current lg:px-2 text-base lg:py-3 p-0 text-indigo-600 transition-colors hover:bg-indigo-600 focus:outline-none focus:ring active:bg-indigo-500 hover:text-white px-1"
-    (click)="config().clickCallback()" [ngClass]="{
+    tabindex="0" (click)="config().clickCallback()" (keydown.enter)="config().clickCallback()" [ngClass]="{
       'link-disabled': config().resolveLinkDisabled()
     }">
     <span class="font-medium transition-colors group-hover:text-white w-full text-center truncate hidden lg:block">

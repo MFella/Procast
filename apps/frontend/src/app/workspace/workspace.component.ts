@@ -558,8 +558,12 @@ export class WorkspaceComponent implements OnInit {
           this.isPredictionInProgress = false;
           this.actionButtonConfigList[0] =
             this.generatePredictionActionButtonConfig;
-          if (result.length > 0) {
+          if (result?.length) {
             this.applyGeneratedPrediction(result);
+          } else {
+            this.alertService.showErrorSnackBar(
+              'Model returned no result. Try a smaller learning rate.'
+            );
           }
           computationCompleted$.next();
         }

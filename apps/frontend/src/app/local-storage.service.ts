@@ -5,8 +5,6 @@ import { LocalStorageMappings } from './_typings/local-storage/local-storage.typ
   providedIn: 'root',
 })
 export class LocalStorageService {
-  constructor() {}
-
   getItem<T extends keyof LocalStorageMappings>(
     key: T
   ): LocalStorageMappings[T] | null {

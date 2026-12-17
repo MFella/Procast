@@ -94,7 +94,7 @@
         class="text-center flex flex-col h-full justify-center items-center gap-1 text-gray-600 transition-all text-xs"
         [ngClass]="{
           'text-indigo-500': lastPerformedUserAction === 'config'
-        }" (click)="displayInteractionModal('config', sidebarTemplateRef)">
+        }" tabindex="0" role="button" (click)="displayInteractionModal('config', sidebarTemplateRef)" (keydown.enter)="displayInteractionModal('config', sidebarTemplateRef)">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
           class="size-6">
           <path stroke-linecap="round" stroke-linejoin="round"
@@ -105,7 +105,7 @@
       </span>
       <span class="text-center flex flex-col h-full justify-center items-center gap-1 text-gray-600 text-xs" [ngClass]="{
           'text-indigo-500': lastPerformedUserAction === 'data'
-        }" (click)="displayInteractionModal('data', worksheetDataTemplateRef)">
+        }" tabindex="0" role="button" (click)="displayInteractionModal('data', worksheetDataTemplateRef)" (keydown.enter)="displayInteractionModal('data', worksheetDataTemplateRef)">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
           class="size-6">
           <path stroke-linecap="round" stroke-linejoin="round"

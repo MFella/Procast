@@ -3,7 +3,6 @@ import {
   Component,
   inject,
   Input,
-  OnInit,
 } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import {
@@ -36,7 +35,7 @@ import { AgGridAngular } from 'ag-grid-angular';
   styleUrl: './worksheet.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorksheetComponent implements OnInit {
+export class WorksheetComponent {
   @Input({ required: true })
   worksheetData: Map<string, WorksheetRowData> = new Map();
 
@@ -44,13 +43,13 @@ export class WorksheetComponent implements OnInit {
   isPredictionInProgress!: boolean;
 
   @Input()
-  computationProgressValue: number = 0;
+  computationProgressValue = 0;
 
   @Input()
   progressBarMode: ProgressBarMode = 'determinate';
 
   @Input()
-  lastPredictionFailed: boolean = false;
+  lastPredictionFailed = false;
 
   store: Store = inject(Store);
   isMobile$: Observable<boolean> = inject(BreakpointObserver)
@@ -84,9 +83,6 @@ export class WorksheetComponent implements OnInit {
 
   get convertedWorksheetData(): Array<WorksheetRowData> {
     return Array.from(this.worksheetData.values());
-  }
-
-  ngOnInit(): void {
   }
 
   onGridReady($event: GridReadyEvent): void {

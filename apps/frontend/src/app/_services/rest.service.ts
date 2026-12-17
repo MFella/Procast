@@ -34,8 +34,6 @@ export class RestService {
 
   private readonly httpClient = inject(HttpClient);
 
-  constructor() {}
-
   async uploadFile(provider: CloudProvider, file: File): Promise<void> {
     if (provider === 'aws-s3') {
       await this.uploadFileToAwsS3(file);

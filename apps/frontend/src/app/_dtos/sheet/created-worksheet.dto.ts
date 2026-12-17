@@ -2,11 +2,11 @@ import { IsBoolean, IsString } from 'class-validator';
 
 export class CreatedWorksheetDto {
   @IsString()
-  id: string = '';
+  id = '';
 
   @IsString()
-  name: string = '';
+  name = '';
 
   @IsBoolean()
-  isSheetSelected: boolean = false;
+  isSheetSelected = false;
 }

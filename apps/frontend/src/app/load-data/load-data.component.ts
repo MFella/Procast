@@ -37,8 +37,6 @@ export class LoadDataComponent {
 
   async loadFileFromLocalDestination($event: Event): Promise<void> {
     try {
-      if (($event.target as unknown as HTMLInputElement).files) {
-      }
       const parsedFile = await this.fileInteractionService.readAndParseFile(
         ($event.target as unknown as HTMLInputElement).files
       );
@@ -53,7 +51,7 @@ export class LoadDataComponent {
     }
   }
 
-  async togglePredefinedData(shouldHide: boolean = false): Promise<void> {
+  async togglePredefinedData(shouldHide = false): Promise<void> {
     if (shouldHide) {
       this.isPredefinedDataVisible = !shouldHide;
       this.canLoadFile = false;

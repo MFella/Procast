@@ -130,20 +130,19 @@ export class SidebarComponent implements OnInit {
     return TrainingConverter.convertLayerToTensorFn(layer as any);
   }
 
-  handleSummaryOpenStateChange(
-    ...summaryRefs: Array<HTMLDetailsElement>
-  ): void {
-    summaryRefs.forEach((detailsElement: HTMLDetailsElement) => {
-      if (detailsElement.hasAttribute('open')) {
-      }
-    });
+  private resolveStoredLossFn(): LossFn {
+    const stored = this.localStorageService.getItem('lossFn');
+    const isAllowed = this.lossFnOptions.some(
+      (option) => option.value === stored && !option.disabledReason
+    );
+    return stored && isAllowed ? stored : 'meanSquaredError';
   }
 
   private loadConfigsFromLocalStorage(): void {
     this.trainingConfigFormGroup.setValue({
       basicLayer: this.localStorageService.getItem('basicLayer') ?? 'GRU',
       helpLayer: this.localStorageService.getItem('helpLayer') ?? 'Dropout',
-      lossFn: this.localStorageService.getItem('lossFn') ?? 'meanSquaredError',
+      lossFn: this.resolveStoredLossFn(),
       optimizer: this.localStorageService.getItem('optimizer') ?? 'momentum',
       learningRate: this.localStorageService.getItem('learningRate') ?? 0.001,
     });
@@ -203,7 +202,9 @@ export class SidebarComponent implements OnInit {
               formGroupValue.optimizer
             ) && learningRateFormControl.disabled !== true;
 
-          shouldDisableLearningRate && learningRateFormControl.disable();
+          if (shouldDisableLearningRate) {
+            learningRateFormControl.disable();
+          }
         }
 
         this.saveConfigToLocalStorage(formGroupValue);
