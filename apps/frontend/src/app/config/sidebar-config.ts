@@ -92,14 +92,6 @@ const chartTypeOptions: Array<GeneralConfigSelectOption<ChartType>> = [
     viewValue: 'Line',
   },
   {
-    value: 'pie',
-    viewValue: 'Pie',
-  },
-  {
-    value: 'radar',
-    viewValue: 'Radar',
-  },
-  {
     value: 'scatter',
     viewValue: 'Scatter',
   },

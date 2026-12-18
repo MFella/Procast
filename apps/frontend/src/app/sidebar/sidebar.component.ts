@@ -132,6 +132,15 @@ export class SidebarComponent implements OnInit {
     return TrainingConverter.convertLayerToTensorFn(layer as any);
   }
 
+  // Pie and Radar were removed: the series is drawn as x/y points
+  private resolveStoredChartType(): ChartType {
+    const stored = this.localStorageService.getItem('chartType');
+    const isAllowed = this.chartTypeOptions.some(
+      (option) => option.value === stored
+    );
+    return stored && isAllowed ? stored : 'line';
+  }
+
   private resolveStoredLossFn(): LossFn {
     const stored = this.localStorageService.getItem('lossFn');
     const isAllowed = this.lossFnOptions.some(
@@ -152,7 +161,7 @@ export class SidebarComponent implements OnInit {
     const showLegendFromLS = this.localStorageService.getItem('showLegend');
 
     this.chartConfigFormGroup.setValue({
-      chartType: this.localStorageService.getItem('chartType') ?? 'line',
+      chartType: this.resolveStoredChartType(),
       showLegend: showLegendFromLS,
     });
 
