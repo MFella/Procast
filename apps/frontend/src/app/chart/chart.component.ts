@@ -5,6 +5,7 @@ import {
   input,
   Input,
   viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { BaseChartDirective } from 'ng2-charts';
@@ -33,6 +34,7 @@ const isPredicted = (ctx: any, value: any) => {
   selector: 'app-chart',
   imports: [BaseChartDirective],
   templateUrl: './chart.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './chart.component.scss',
 })
 export class ChartComponent {

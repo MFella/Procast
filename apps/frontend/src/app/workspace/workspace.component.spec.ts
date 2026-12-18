@@ -3,7 +3,7 @@ import { importProvidersFrom } from '@angular/core';
 import { GrpcCoreModule } from '@ngx-grpc/core';
 import { GrpcWebClientModule } from '@ngx-grpc/grpc-web-client';
 import { provideStore } from '@ngrx/store';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -23,7 +23,7 @@ describe('WorkspaceComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [WorkspaceComponent],
-      providers: [provideNoopAnimations(), importProvidersFrom(GrpcCoreModule.forRoot(), GrpcWebClientModule.forRoot({ settings: { host: 'http://localhost:8080' } })), provideStore(), provideHttpClient(), provideRouter([])],
+      providers: [provideNoopAnimations(), importProvidersFrom(GrpcCoreModule.forRoot(), GrpcWebClientModule.forRoot({ settings: { host: 'http://localhost:8080' } })), provideStore(), provideHttpClient(withXhr()), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkspaceComponent);

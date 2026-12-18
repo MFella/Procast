@@ -1,5 +1,5 @@
 import { MatDialogRef } from '@angular/material/dialog';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoadDataComponent } from './load-data.component';
@@ -11,7 +11,7 @@ describe('LoadDataComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LoadDataComponent],
-      providers: [{ provide: MatDialogRef, useValue: {} }, provideHttpClient()],
+      providers: [{ provide: MatDialogRef, useValue: {} }, provideHttpClient(withXhr())],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadDataComponent);

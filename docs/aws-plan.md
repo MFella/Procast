@@ -8,7 +8,9 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 - [x] Uncommitted multiple-sheets work committed (branch `multiple-sheets-feature`)
 - [x] One package manager (pnpm) and a green CI (lint, test, build; e2e comes with the experiment UI)
 - [x] App runs locally (MongoDB in Docker: the Atlas cluster in `.env` no longer exists)
-- [ ] Upgrade libraries (Angular and Nx with `nx migrate`, one major at a time; all Angular packages together; NestJS). Skip what Stage 2 removes; check `@tensorflow/tfjs-node` separately (native, limits the Lambda Node version)
+- [x] Upgrade libraries: Angular 22, Nx 23, NgRx 22, Jest 30, TypeScript 6; Node 24 (CI and `engines`). NestJS 10 stays: it goes away with Mongo and BullMQ in Stage 2
+- `@tensorflow/tfjs-node` 4.22 breaks on Node 23+ (`util.isNullOrUndefined` was removed); `apps/backend/src/tfjs-node-polyfill.ts` patches it. Checked on Windows only: repeat in the Lambda container (Stage 2), fall back to a Node 22 image if it fails
+- Angular 22 defaults to OnPush; the migration kept `Eager` and the lint rule is off until the UI rework
 
 ## Stage 1 – foundation
 

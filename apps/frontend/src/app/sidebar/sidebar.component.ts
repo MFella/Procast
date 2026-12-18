@@ -5,6 +5,7 @@ import {
   input,
   OnInit,
   output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   FormControl,
@@ -64,6 +65,7 @@ import { TrainingConverter } from '../_helpers/training-converter';
     MatDialogModule,
   ],
   templateUrl: './sidebar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent implements OnInit {
