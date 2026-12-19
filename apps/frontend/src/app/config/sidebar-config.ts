@@ -37,10 +37,19 @@ const helpLayerOptions: Array<GeneralConfigSelectOption<HelpLayer>> = [
   },
 ];
 
+const regressionLosses: Array<string> = [
+  'meanSquaredError',
+  'absoluteDifference',
+  'huberLoss',
+];
+
 const lossFnOptions: Array<GeneralConfigSelectOption<LossFn>> = Object.keys(
   losses
 ).map((loss) => ({
   value: loss as LossFn,
+  disabledReason: regressionLosses.includes(loss)
+    ? undefined
+    : 'Not for forecasting: this loss is meant for classification or is only a helper',
   viewValue:
     loss[0]?.toUpperCase() +
     loss.slice(1).replace(/([a-zA-Z])(?=[A-Z])/g, '$1 '),
@@ -81,14 +90,6 @@ const chartTypeOptions: Array<GeneralConfigSelectOption<ChartType>> = [
   {
     value: 'line',
     viewValue: 'Line',
-  },
-  {
-    value: 'pie',
-    viewValue: 'Pie',
-  },
-  {
-    value: 'radar',
-    viewValue: 'Radar',
   },
   {
     value: 'scatter',

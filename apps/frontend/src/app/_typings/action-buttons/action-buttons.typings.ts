@@ -1,7 +1,7 @@
-import { IconName } from '../icons/icon.typings';
+import { SafeHtml } from '@angular/platform-browser';
 
 export type ActionButtonConfig = {
-  iconName: IconName;
+  sanitizedIconPath: SafeHtml | undefined;
   label: string;
   clickCallback: () => void;
   resolveLinkDisabled: () => boolean;

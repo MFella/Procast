@@ -16,6 +16,11 @@ export class PredictionService {
   };
 
   private static readonly REQUIRED_DATA_LENGTH = 24;
+  private static readonly REGRESSION_LOSSES = new Set<TrainingConfig['lossFn']>([
+    'meanSquaredError',
+    'absoluteDifference',
+    'huberLoss',
+  ]);
 
   constructor(
     @InjectQueue('prediction')
@@ -33,8 +38,7 @@ export class PredictionService {
     const epochSize = 100;
 
     const pastData = predictionData.slice(
-      0,
-      PredictionService.REQUIRED_DATA_LENGTH
+      -PredictionService.REQUIRED_DATA_LENGTH
     );
     if (pastData.length < PredictionService.REQUIRED_DATA_LENGTH) {
       pastData.unshift(
@@ -49,6 +53,10 @@ export class PredictionService {
     trainingConfig.learningRate ??=
       PredictionService.DEFAULT_TRAINING_CONFIG.learningRate;
     trainingConfig.lossFn ??= PredictionService.DEFAULT_TRAINING_CONFIG.lossFn;
+    // classification losses give NaN or no gradient when forecasting
+    if (!PredictionService.REGRESSION_LOSSES.has(trainingConfig.lossFn)) {
+      trainingConfig.lossFn = 'meanSquaredError';
+    }
     trainingConfig.helpLayer ??=
       PredictionService.DEFAULT_TRAINING_CONFIG.helpLayer;
     trainingConfig.basicLayer ??=

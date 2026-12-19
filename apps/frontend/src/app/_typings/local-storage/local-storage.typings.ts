@@ -5,16 +5,31 @@ import {
   LossFn,
   Optimizer,
   PreferredExtension,
-  ShowLegend,
 } from '../workspace/sidebar-config.typings';
 
-export type LocalStorageMappings = {
+type ForecastConfigMappings = {
   basicLayer: BasicLayer;
   helpLayer: HelpLayer;
   lossFn: LossFn;
   optimizer: Optimizer;
-  showLegend: boolean;
   learningRate: number;
+};
+
+type ChartConfigMappings = {
+  showLegend: boolean;
   chartType: ChartType;
+};
+
+type DownloadConfigMappings = {
   preferredExtension: PreferredExtension;
 };
+
+type UserAuthConfig = {
+  userStringified: string;
+  docId: string;
+};
+
+export type LocalStorageMappings = ForecastConfigMappings &
+  ChartConfigMappings &
+  DownloadConfigMappings &
+  UserAuthConfig;

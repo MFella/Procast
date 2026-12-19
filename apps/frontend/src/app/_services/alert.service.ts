@@ -17,11 +17,9 @@ export class AlertService {
     duration: 5 * 1000,
   };
 
-  constructor() {}
-
   showErrorSnackBar(
     message: string,
-    action: string = 'Close',
+    action = 'Close',
     matSnackBarConfig: MatSnackBarConfig = this.defaultMatSnackBarConfig
   ): void {
     this.snackBar.open(message, action, matSnackBarConfig);

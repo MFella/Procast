@@ -16,6 +16,9 @@ export default [
           style: 'camelCase',
         },
       ],
+      // Angular 22 defaults to OnPush; the migration kept Eager. Moving to OnPush
+      // changes how views refresh, so it comes with the UI rework.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@angular-eslint/component-selector': [
         'error',
         {

@@ -43,14 +43,11 @@ export class IpcHandler {
           if (pidToKill != null) {
             IpcHandler.JOB_ID_TO_TRAIN_PROCESS_ID_MAP.delete(jobId);
             process.kill(pidToKill);
-          } else {
-            console.log('Cannot kill process - not exist in map');
           }
         }
         break;
       case 'register-training':
         {
-          console.log('Training registered');
           const [jobId, pid] = [payload.jobId, payload.pid];
           IpcHandler.JOB_ID_TO_TRAIN_PROCESS_ID_MAP.set(jobId, pid);
         }
