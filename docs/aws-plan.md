@@ -15,8 +15,8 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 ## Stage 1 – foundation
 
 - [x] CDK in TypeScript, `infra/`, region `eu-central-1` (needs Node 24; `pnpm nx run infra:synth`)
-- [ ] AWS Budgets alert (5 USD / month)
-- [ ] Frontend: static build, private S3 bucket + CloudFront (OAC)
+- [x] AWS Budgets alert (5 USD / month)
+- [x] Frontend: static build, private S3 bucket + CloudFront (OAC): https://d9dkujw9n6yby.cloudfront.net (no backend until Stage 2)
 
 ## Stage 2 – forecast pipeline (main feature)
 
