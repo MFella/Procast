@@ -62,6 +62,8 @@ import {
   switchMap,
   take,
   takeUntil,
+  catchError,
+  of,
 } from 'rxjs';
 import { GenericModalComponent } from '../generic-modal/generic-modal.component';
 import { ActionButtonConfig } from '../_typings/action-buttons/action-buttons.typings';
@@ -112,7 +114,7 @@ export class WorkspaceComponent implements OnInit {
   private static readonly UNDO_REDO_LENGTH_THRESHOLD = 20;
   private static readonly CHART_AXES_HIDE_THRESHOLD_PX = 500;
   private static readonly PREDICTION_COMPLETED_VALUE = 100;
-  private static readonly PLACEHOLDER_WORKSHEET_NAME = 'Untilted';
+  private static readonly PLACEHOLDER_WORKSHEET_NAME = 'Untitled';
 
   private readonly utilIconsResolver: UtilIconsResolver = getUtilIconsResolver(
     inject(DomSanitizer)
@@ -606,6 +608,18 @@ export class WorkspaceComponent implements OnInit {
       .fetchAllUserSheets(
         this.authService.getLoggedUserProperty('id') ?? 'test-user-id',
         docIdFromLS
+      )
+      // The data table lives in a worksheet tab, so without the API one is
+      // still needed
+      .pipe(
+        catchError(() =>
+          of([
+            {
+              id: WorkspaceComponent.PLACEHOLDER_WORKSHEET_NAME,
+              name: WorkspaceComponent.PLACEHOLDER_WORKSHEET_NAME,
+            },
+          ])
+        )
       )
       .subscribe((worksheets) => {
         this.userWorksheets = worksheets;

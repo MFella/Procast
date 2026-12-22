@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { TrainingConfig } from '../_typings/workspace/sidebar-config.typings';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { ScheduledPredictionDTO } from '../_dtos/prediction/generated-prediction.dto';
 import { TrainingConverter } from '../_helpers/training-converter';
 import { AvailableCachedTrainingOptionsDTO } from '../_dtos/prediction/available-cached-training-options.dto';

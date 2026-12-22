@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { CloudProvider } from '../_typings/rest/rest.typings';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import {
   S3Client,
   PutObjectCommand,
