@@ -25,7 +25,7 @@ export class CacheModelUtil {
     'assets/models/'
   );
   private static readonly DEFAULT_INPUT_SHAPE: [number, number] = [21, 1];
-  private static readonly DEFAULT_MOMENTUM_VALUE = 20;
+  private static readonly DEFAULT_MOMENTUM_VALUE = 0.9;
   private static readonly DEFAULT_BASIC_LAYER_UNITS = 50;
   private static readonly DEFAULT_HELP_LAYER_RATE = 0.2;
   private static readonly DEFAULT_OUTPUT_LENGTH = 2;
@@ -36,17 +36,14 @@ export class CacheModelUtil {
   private static readonly CACHED_HELP_LAYERS: Set<HelpLayer> =
     new Set<HelpLayer>(['batchNormalization', 'dropout']);
   private static readonly CACHED_LOSS_FN: Set<LossFn> = new Set<LossFn>([
-    'logLoss',
-    // 'hingeLoss',
-    // 'huberLoss',
-    // 'meanSquaredError',
+    'meanSquaredError',
   ]);
   private static readonly CACHED_OPTIMIZER: Set<Optimizer> = new Set<Optimizer>(
     ['sgd', 'rmsprop', 'adam']
   );
 
   private static readonly CACHED_LEARNING_RATE: Set<number> = new Set<number>([
-    1,
+    0.01,
   ]);
 
   static async resolveModel(
@@ -138,7 +135,7 @@ export class CacheModelUtil {
     trainingConfig: TrainingConfig,
     inputShape: [number, number] = CacheModelUtil.DEFAULT_INPUT_SHAPE,
     basicLayerUnits: number = CacheModelUtil.DEFAULT_BASIC_LAYER_UNITS,
-    returnSequences: boolean = false,
+    returnSequences = false,
     helpLayerRate: number = CacheModelUtil.DEFAULT_HELP_LAYER_RATE,
     outputLength: number = CacheModelUtil.DEFAULT_OUTPUT_LENGTH
   ): Sequential {

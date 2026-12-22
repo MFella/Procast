@@ -5,8 +5,6 @@ import { LocalStorageMappings } from './_typings/local-storage/local-storage.typ
   providedIn: 'root',
 })
 export class LocalStorageService {
-  constructor() {}
-
   getItem<T extends keyof LocalStorageMappings>(
     key: T
   ): LocalStorageMappings[T] | null {
@@ -25,6 +23,13 @@ export class LocalStorageService {
       return parseFloat(learningRateFromLS) as LocalStorageMappings[T] | null;
     }
     return localStorage.getItem(key) as LocalStorageMappings[T] | null;
+  }
+
+  setItem<T extends keyof LocalStorageMappings>(
+    key: T,
+    value: LocalStorageMappings[T]
+  ): void {
+    localStorage.setItem(key, String(value));
   }
 
   setItems<T extends keyof LocalStorageMappings>(
