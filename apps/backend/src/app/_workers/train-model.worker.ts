@@ -77,8 +77,16 @@ export class TrainModelWorker {
       lastDataFromPast,
     } = workerMessageFitPayload;
 
+    // neural nets train poorly on raw values, so scale the series to 0..1
+    const min = Math.min(...pastData);
+    const range = Math.max(...pastData) - min || 1;
+    const scale = (value: number) => (value - min) / range;
+
     const { inputTensor, outputTensor } =
-      TrainModelWorker.createPredictionSequences(pastData, sequenceLength);
+      TrainModelWorker.createPredictionSequences(
+        pastData.map(scale),
+        sequenceLength
+      );
 
     // Define a model for linear regression
     const model = await CacheModelUtil.resolveModel({
@@ -120,10 +128,14 @@ export class TrainModelWorker {
     });
 
     ComputeInteractUtil.COMPUTATION_STATUS$.next('trained');
-    const lastDataFromPastTensor = tensor3d([lastDataFromPast]);
+    const lastDataFromPastTensor = tensor3d([
+      lastDataFromPast.map(([value]) => [scale(value)]),
+    ]);
 
     const prediction = model.predict(lastDataFromPastTensor) as any;
-    const result = Object.values(prediction.dataSync()) as OutputPrediction;
+    const result = Array.from(prediction.dataSync() as Float32Array).map(
+      (value) => value * range + min
+    ) as OutputPrediction;
 
     IpcHandler.sendMessage({
       pid: process.pid,

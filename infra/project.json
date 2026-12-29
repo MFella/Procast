@@ -1,0 +1,26 @@
+{
+  "name": "infra",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "infra/lib",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "infra",
+        "parallel": false,
+        "commands": ["tsc -p tsconfig.json", "node --test test/stacks.test.ts"]
+      }
+    },
+    "synth": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "projects": ["frontend"], "target": "build" }],
+      "options": { "cwd": "infra", "command": "cdk synth --quiet" }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "projects": ["frontend"], "target": "build" }],
+      "options": { "cwd": "infra", "command": "cdk deploy --all" }
+    }
+  }
+}

@@ -1,19 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { ResolveFn } from '@angular/router';
-
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { firstValueFrom, Observable, throwError } from 'rxjs';
+import { PredictionService } from '../_services/prediction.service';
 import { cachedTrainConfigResolver } from './cached-train-config.resolver';
 
 describe('cachedTrainConfigResolver', () => {
-  const executeResolver: ResolveFn<boolean> = (...resolverParameters) =>
-    TestBed.runInInjectionContext(() =>
-      cachedTrainConfigResolver(...resolverParameters)
-    );
+  it('lets the page open when the API is unavailable', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: PredictionService,
+          useValue: {
+            getCachedPredictionConfig: () =>
+              throwError(() => new Error('no API')),
+          },
+        },
+      ],
+    });
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-  });
+    const result = TestBed.runInInjectionContext(() =>
+      cachedTrainConfigResolver(
+        {} as ActivatedRouteSnapshot,
+        {} as RouterStateSnapshot
+      )
+    ) as Observable<unknown>;
 
-  it('should be created', () => {
-    expect(executeResolver).toBeTruthy();
+    await expect(firstValueFrom(result)).resolves.toBeUndefined();
   });
 });

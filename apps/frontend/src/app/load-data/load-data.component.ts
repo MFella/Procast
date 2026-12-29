@@ -37,8 +37,6 @@ export class LoadDataComponent {
 
   async loadFileFromLocalDestination($event: Event): Promise<void> {
     try {
-      if (($event.target as unknown as HTMLInputElement).files) {
-      }
       const parsedFile = await this.fileInteractionService.readAndParseFile(
         ($event.target as unknown as HTMLInputElement).files
       );
@@ -53,7 +51,7 @@ export class LoadDataComponent {
     }
   }
 
-  async togglePredefinedData(shouldHide: boolean = false): Promise<void> {
+  async togglePredefinedData(shouldHide = false): Promise<void> {
     if (shouldHide) {
       this.isPredefinedDataVisible = !shouldHide;
       this.canLoadFile = false;
@@ -62,7 +60,7 @@ export class LoadDataComponent {
       if (fileList.Contents?.length) {
         this.predefinedFileList = fileList.Contents.map((content) => [
           content.Key?.split('-').slice(5).join('-'),
-          content.Key?.split('.')?.at(-1),
+          content.Key?.split('.')[-1],
         ]).filter((arr) => arr[0] !== undefined) as Array<[string, string]>;
       }
     }

@@ -17,8 +17,6 @@ export class FileInteractionService {
   ];
   private fileReader: FileReader = new FileReader();
 
-  constructor() {}
-
   async readAndParseFile(fileList: FileList | null): Promise<Map<string, any>> {
     const fileToRead = fileList?.item(0);
     if (!fileToRead) {
@@ -41,7 +39,7 @@ export class FileInteractionService {
   async tryToWriteFile(
     worksheetRowData: Map<string, WorksheetRowData>,
     preferredExtension: PreferredExtension,
-    worksheetTitle: string = 'Predicted Data'
+    worksheetTitle = 'Predicted Data'
   ): Promise<void> {
     const workbookToSave = utils.book_new();
     const sheetOfData = utils.json_to_sheet(
@@ -68,7 +66,7 @@ export class FileInteractionService {
     csvString: string,
     shrinkSize?: number
   ): Map<string, WorksheetRowData> {
-    let splittedCsvString: Array<string> = csvString
+    const splittedCsvString: Array<string> = csvString
       .split('\n')
       .filter(Boolean);
 
@@ -142,7 +140,7 @@ export class FileInteractionService {
     return new Promise((resolve, reject) => {
       this.fileReader.readAsText(csvFile);
       this.fileReader.onload = (e) => {
-        let fileReaderResult: string = this.fileReader.result as string;
+        const fileReaderResult: string = this.fileReader.result as string;
         try {
           resolve(this.convertCsvStringToMap(fileReaderResult));
         } catch (err: unknown) {

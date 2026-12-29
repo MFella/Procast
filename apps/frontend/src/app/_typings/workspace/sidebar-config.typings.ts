@@ -39,6 +39,7 @@ type GeneralConfigEntity =
 export type GeneralConfigSelectOption<T extends GeneralConfigEntity> = {
   value: T;
   viewValue: string;
+  disabledReason?: string;
 };
 
 export type GenericFormGroup<T> = {

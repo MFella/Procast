@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
 import { PredictionModule } from './prediction/prediction.module';
 import { BullModule } from '@nestjs/bullmq';
+import { ConfigModule } from '@nestjs/config';
+import { DatabaseModule } from './database/database.module';
+import { SheetModule } from './sheet/sheet.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
     BullModule.forRoot({
       connection: {
         port: 6379,
@@ -15,12 +22,10 @@ import { BullModule } from '@nestjs/bullmq';
       },
     }),
     PredictionModule,
+    SheetModule,
+    DatabaseModule
   ],
   providers: [
-    // {
-    //   provide: APP_INTERCEPTOR,
-    //   useClass: CancelRequestInterceptor,
-    // },
   ],
 })
-export class AppModule {}
+export class AppModule { }

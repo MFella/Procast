@@ -13,6 +13,11 @@ describe('IconComponent', () => {
 
     fixture = TestBed.createComponent(ActionButtonComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('config', {
+      label: 'Test',
+      clickCallback: () => undefined,
+      resolveLinkDisabled: () => false,
+    });
     fixture.detectChanges();
   });
 

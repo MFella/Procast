@@ -47,12 +47,6 @@
           class="group [&_summary::-webkit-details-marker]:hidden border border-gray-100 rounded-xl bg-gray-50 absolute w-full z-[1] shadow-sm"
         >
           <summary
-            (click)="
-              handleSummaryOpenStateChange(
-                chartConfigDetailsRef,
-                fileSaveConfigDetailsRef
-              )
-            "
             class="flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
           >
             <span
@@ -161,8 +155,13 @@
                   <mat-label>Loss Function</mat-label>
                   <mat-select [formControlName]="'lossFn'">
                     @for (lossFnOption of lossFnOptions; track lossFnOption) {
-                    <mat-option [value]="lossFnOption.value" dir="rtl">
-                      <span class="pl-4">
+                    <mat-option
+                      [value]="lossFnOption.value"
+                      [disabled]="!!lossFnOption.disabledReason"
+                      dir="rtl">
+                      <span
+                        class="pl-4 pointer-events-auto"
+                        [attr.title]="lossFnOption.disabledReason">
                         {{ lossFnOption.viewValue }}
                       </span>
                       @if
@@ -235,12 +234,6 @@
         <details
           #chartConfigDetailsRef
           class="group [&_summary::-webkit-details-marker]:hidden border border-gray-100 rounded-xl bg-gray-50 absolute w-full z-10 shadow-sm"
-          (click)="
-            handleSummaryOpenStateChange(
-              trainingConfigDetailsRef,
-              fileSaveConfigDetailsRef
-            )
-          "
         >
           <summary
             class="flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
@@ -323,12 +316,6 @@
           class="group [&_summary::-webkit-details-marker]:hidden border border-gray-100 rounded-xl bg-gray-50 absolute w-full z-[1] shadow-sm"
         >
           <summary
-            (click)="
-              handleSummaryOpenStateChange(
-                chartConfigDetailsRef,
-                trainingConfigDetailsRef
-              )
-            "
             class="flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
           >
             <span

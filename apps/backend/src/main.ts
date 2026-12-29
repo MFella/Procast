@@ -3,6 +3,7 @@
  * This is only a minimal backend to get started.
  */
 
+import './tfjs-node-polyfill';
 import { NestApplication, NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import ScaleUtil from './scale-util';
