@@ -1,0 +1,11 @@
+{
+  "name": "worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1199.0",
+    "@aws-sdk/lib-dynamodb": "3.1199.0",
+    "@aws-sdk/util-dynamodb": "3.996.11",
+    "@tensorflow/tfjs-node": "4.22.0"
+  }
+}
