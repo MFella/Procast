@@ -22,7 +22,7 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 
 Only as much frontend as needed for Generate to work on the deployed site.
 
-- [ ] Measure the size of the TensorFlow package, confirm ADR 0002
+- [x] Measure the size of the TensorFlow package, confirm ADR 0002: 685 MB of `node_modules`, training works on `lambda/nodejs:24` (x86_64) with the polyfill, so Node 24 stays
 - [ ] API: NestJS in one Lambda behind an HTTP API
 - [ ] SQS + dead-letter queue, worker Lambda (container image)
 - [ ] DynamoDB for jobs and results, TTL 7 days
