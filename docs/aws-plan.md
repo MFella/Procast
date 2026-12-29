@@ -20,13 +20,30 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 
 ## Stage 2 – forecast pipeline (main feature)
 
+Only as much frontend as needed for Generate to work on the deployed site.
+
 - [ ] Measure the size of the TensorFlow package, confirm ADR 0002
 - [ ] API: NestJS in one Lambda behind an HTTP API
 - [ ] SQS + dead-letter queue, worker Lambda (container image)
 - [ ] DynamoDB for jobs and results, TTL 7 days
-- [ ] Model Error compared with the Baseline, both shown in the UI
+- [ ] Idempotent worker: SQS can deliver a message twice (conditional write on the job state)
+- [ ] Failure handling: alarm on the dead-letter queue, redrive, short description in the README
+- [ ] Least-privilege IAM for each function, checked by CDK tests
+- [ ] The API is public from this stage: throttling, Series length limit, worker maximum concurrency (2)
 - [ ] Sheets stay in the browser; remove Redis/BullMQ, gRPC, MongoDB and unused S3 code
+
+## Stage 3 – delivery and observability
+
+- [ ] GitHub Actions deploy with OIDC
+- [ ] CloudWatch alarms and dashboard, X-Ray tracing
+- [ ] Canary deployment (CodeDeploy) with automatic rollback on alarm
+- [ ] Numbers for the README: cost of one Forecast, cold start, p95, a small load test
+
+## Stage 4 – experiment UI and public demo
+
+- [ ] Model Error compared with the Baseline, both shown in the UI
 - [ ] Experiment UI and new training parameters (see below)
+- [ ] Demo Series, no account needed
 
 ### Experiment UI (agreed 2026-12-17)
 
@@ -50,22 +67,11 @@ Audience: ML students who experiment with parameters. Jargon stays, each term ge
   - changing the Series clears the Run history
 - Check first: can TensorFlow.js seed every layer and the shuffling?
 
-## Stage 3 – progress and cancellation
+## Stage 5 – progress and cancellation
 
 - [ ] API Gateway WebSocket API for progress
 - [ ] Cancellation: DynamoDB flag + `AbortController`
-- [ ] Loss curve drawn live (Stage 2 shows it after training)
-
-## Stage 4 – public demo
-
-- [ ] Demo Series, no account needed
-- [ ] Throttling, Series length limit, worker maximum concurrency (2)
-
-## Stage 5 – delivery and observability
-
-- [ ] GitHub Actions deploy with OIDC
-- [ ] CloudWatch alarms and dashboard, X-Ray tracing
-- [ ] Canary deployment (CodeDeploy) with automatic rollback on alarm
+- [ ] Loss curve drawn live (Stage 4 shows it after training)
 
 ## Stage 6 – portfolio
 
@@ -76,3 +82,4 @@ Audience: ML students who experiment with parameters. Jargon stays, each term ge
 
 - Login (Cognito), saved history, sheets in the cloud
 - Desktop app (Electron)
+- Compare several configurations in one go (Step Functions Map)
